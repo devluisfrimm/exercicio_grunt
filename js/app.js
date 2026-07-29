@@ -257,10 +257,34 @@
   var form = document.getElementById('birth-form');
   var resultSection = document.getElementById('result');
   var errorMessage = document.getElementById('error-message');
+  var contentPanel = document.getElementById('content-panel');
+  var birthDateInput = document.getElementById('birth-date');
+  var resetButton = document.getElementById('reset-button');
+
+  // Mascara de digitacao: aceita somente numeros e insere "/" em dd/mm/aaaa
+  birthDateInput.addEventListener('input', function (event) {
+    var digits = event.target.value.replace(/\D/g, '').slice(0, 8);
+    var formatted = digits;
+    if (digits.length > 4) {
+      formatted = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
+    } else if (digits.length > 2) {
+      formatted = digits.slice(0, 2) + '/' + digits.slice(2);
+    }
+    event.target.value = formatted;
+  });
+
+  resetButton.addEventListener('click', function () {
+    form.reset();
+    resultSection.classList.add('hidden');
+    errorMessage.classList.add('hidden');
+    contentPanel.classList.remove('result-mode');
+    isPaused = false;
+    birthDateInput.focus();
+  });
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    var input = document.getElementById('birth-date').value;
+    var input = birthDateInput.value;
     var birthDate = parseBirthDate(input);
 
     if (!birthDate) {
@@ -282,5 +306,6 @@
     freezeSolarSystemAtDate(birthDate);
 
     resultSection.classList.remove('hidden');
+    contentPanel.classList.add('result-mode');
   });
 })();
