@@ -45,17 +45,22 @@
   );
   scene.add(sun);
 
-  // Planetas: raio da orbita, tamanho, cor, velocidade angular
+  // Planetas: raio da orbita, tamanho, cor, velocidade angular (visual),
+  // periodo orbital real em dias e longitude media na epoca J2000 (graus),
+  // usados para calcular a posicao real do planeta em uma data especifica.
   var planetData = [
-    { name: 'mercurio', orbit: 6, size: 0.4, color: 0xaaaaaa, speed: 0.9 },
-    { name: 'venus', orbit: 8.5, size: 0.7, color: 0xe0c080, speed: 0.7 },
-    { name: 'terra', orbit: 11.5, size: 0.75, color: 0x3d7dd8, speed: 0.55 },
-    { name: 'marte', orbit: 14, size: 0.55, color: 0xc1440e, speed: 0.45 },
-    { name: 'jupiter', orbit: 19, size: 1.6, color: 0xd8ae82, speed: 0.28 },
-    { name: 'saturno', orbit: 24, size: 1.35, color: 0xead6a8, speed: 0.22 },
-    { name: 'urano', orbit: 28, size: 1.0, color: 0x9fe3e3, speed: 0.16 },
-    { name: 'netuno', orbit: 32, size: 0.95, color: 0x3f54ba, speed: 0.12 }
+    { name: 'mercurio', orbit: 6, size: 0.4, color: 0xaaaaaa, speed: 0.9, periodDays: 87.969, epochLongitudeDeg: 252.25084 },
+    { name: 'venus', orbit: 8.5, size: 0.7, color: 0xe0c080, speed: 0.7, periodDays: 224.701, epochLongitudeDeg: 181.97973 },
+    { name: 'terra', orbit: 11.5, size: 0.75, color: 0x3d7dd8, speed: 0.55, periodDays: 365.256, epochLongitudeDeg: 100.46435 },
+    { name: 'marte', orbit: 14, size: 0.55, color: 0xc1440e, speed: 0.45, periodDays: 686.98, epochLongitudeDeg: 355.45332 },
+    { name: 'jupiter', orbit: 19, size: 1.6, color: 0xd8ae82, speed: 0.28, periodDays: 4332.589, epochLongitudeDeg: 34.40438 },
+    { name: 'saturno', orbit: 24, size: 1.35, color: 0xead6a8, speed: 0.22, periodDays: 10759.22, epochLongitudeDeg: 49.94432 },
+    { name: 'urano', orbit: 28, size: 1.0, color: 0x9fe3e3, speed: 0.16, periodDays: 30685.4, epochLongitudeDeg: 313.23218 },
+    { name: 'netuno', orbit: 32, size: 0.95, color: 0x3f54ba, speed: 0.12, periodDays: 60189.0, epochLongitudeDeg: 304.88003 }
   ];
+
+  var J2000 = Date.UTC(2000, 0, 1, 12, 0, 0);
+  var MS_PER_DAY = 86400000;
 
   var planets = planetData.map(function (data) {
     var pivot = new THREE.Object3D();
@@ -82,7 +87,16 @@
     pivot.rotation.x = Math.PI / 2;
     pivot.rotation.z = Math.random() * Math.PI * 2;
 
-    return { pivot: pivot, mesh: mesh, speed: data.speed, name: data.name, orbit: data.orbit, size: data.size };
+    return {
+      pivot: pivot,
+      mesh: mesh,
+      speed: data.speed,
+      name: data.name,
+      orbit: data.orbit,
+      size: data.size,
+      periodDays: data.periodDays,
+      epochLongitudeDeg: data.epochLongitudeDeg
+    };
   });
 
   var earthEntry = planets.filter(function (p) { return p.name === 'terra'; })[0];
@@ -98,6 +112,7 @@
   moonPivot.add(moonMesh);
 
   var moonAngle = 0;
+  var isPaused = false;
 
   function onResize() {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -108,11 +123,13 @@
 
   function animate() {
     requestAnimationFrame(animate);
-    planets.forEach(function (p) {
-      p.pivot.rotation.y += p.speed * 0.01;
-    });
-    moonAngle += 0.02;
-    moonPivot.rotation.y = moonAngle;
+    if (!isPaused) {
+      planets.forEach(function (p) {
+        p.pivot.rotation.y += p.speed * 0.01;
+      });
+      moonAngle += 0.02;
+      moonPivot.rotation.y = moonAngle;
+    }
     renderer.render(scene, camera);
   }
   animate();
@@ -120,6 +137,23 @@
   // Posiciona a lua conforme a fase calculada (0 a 1 -> 0 a 2*PI)
   function setMoonPhaseAngle(fraction) {
     moonAngle = fraction * Math.PI * 2;
+    moonPivot.rotation.y = moonAngle;
+  }
+
+  // Calcula o angulo orbital real (em radianos) de um planeta em uma data
+  function planetAngleForDate(planet, date) {
+    var daysSinceEpoch = (date.getTime() - J2000) / MS_PER_DAY;
+    var degrees = planet.epochLongitudeDeg + (360 / planet.periodDays) * daysSinceEpoch;
+    degrees = ((degrees % 360) + 360) % 360;
+    return degrees * (Math.PI / 180);
+  }
+
+  // Trava a rotacao dos planetas nas posicoes correspondentes a data escolhida
+  function freezeSolarSystemAtDate(date) {
+    planets.forEach(function (p) {
+      p.pivot.rotation.y = planetAngleForDate(p, date);
+    });
+    isPaused = true;
   }
 
   // ---------------------------------------------------------------
@@ -223,10 +257,34 @@
   var form = document.getElementById('birth-form');
   var resultSection = document.getElementById('result');
   var errorMessage = document.getElementById('error-message');
+  var contentPanel = document.getElementById('content-panel');
+  var birthDateInput = document.getElementById('birth-date');
+  var resetButton = document.getElementById('reset-button');
+
+  // Mascara de digitacao: aceita somente numeros e insere "/" em dd/mm/aaaa
+  birthDateInput.addEventListener('input', function (event) {
+    var digits = event.target.value.replace(/\D/g, '').slice(0, 8);
+    var formatted = digits;
+    if (digits.length > 4) {
+      formatted = digits.slice(0, 2) + '/' + digits.slice(2, 4) + '/' + digits.slice(4);
+    } else if (digits.length > 2) {
+      formatted = digits.slice(0, 2) + '/' + digits.slice(2);
+    }
+    event.target.value = formatted;
+  });
+
+  resetButton.addEventListener('click', function () {
+    form.reset();
+    resultSection.classList.add('hidden');
+    errorMessage.classList.add('hidden');
+    contentPanel.classList.remove('result-mode');
+    isPaused = false;
+    birthDateInput.focus();
+  });
 
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    var input = document.getElementById('birth-date').value;
+    var input = birthDateInput.value;
     var birthDate = parseBirthDate(input);
 
     if (!birthDate) {
@@ -245,7 +303,9 @@
     document.getElementById('moon-phase-name').textContent = moonPhaseName(fraction);
     renderMoonVisual(fraction);
     setMoonPhaseAngle(fraction);
+    freezeSolarSystemAtDate(birthDate);
 
     resultSection.classList.remove('hidden');
+    contentPanel.classList.add('result-mode');
   });
 })();

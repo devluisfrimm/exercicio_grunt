@@ -9,9 +9,9 @@
 <body>
   <canvas id="solar-system"></canvas>
 
-  <main class="content">
-    <h1>Calculadora de Idade Lunar</h1>
-    <p class="subtitle">Descubra sua idade e como estava a Lua no dia em que voc&ecirc; nasceu.</p>
+  <main class="content" id="content-panel">
+    <h1>Calculadora de idade estelar</h1>
+    <p class="subtitle">Calcule sua idade e descubra como estava a lua e a posi&ccedil;&atilde;o dos planetas no sistema solar no dia em que voc&ecirc; nasceu!</p>
 
     <form id="birth-form" autocomplete="off">
       <label for="birth-date">Data de nascimento (dd/mm/aaaa)</label>
@@ -37,6 +37,7 @@
         <div id="moon-visual" class="moon-visual"></div>
         <p id="moon-phase-name" class="moon-phase-name"></p>
       </div>
+      <button type="button" id="reset-button" class="reset-button">Calcular novamente</button>
     </section>
 
     <p id="error-message" class="error hidden">Por favor, digite uma data v&aacute;lida no formato dd/mm/aaaa.</p>

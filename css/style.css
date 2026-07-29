@@ -32,17 +32,31 @@ body {
   border-radius: 12px;
   text-align: center;
   backdrop-filter: blur(4px);
+  transition: max-width 0.35s ease, padding 0.35s ease, margin 0.35s ease;
 }
 .content h1 {
   margin: 0 0 0.5rem;
   font-weight: 300;
   letter-spacing: 1px;
   color: #d8d8ff;
+  transition: font-size 0.35s ease;
 }
 .content .subtitle {
   margin: 0 0 1.5rem;
   color: rgba(245, 245, 245, 0.7);
   font-size: 0.95rem;
+  transition: opacity 0.2s ease;
+}
+.content.result-mode {
+  max-width: 320px;
+  padding: 1.25rem 1.5rem;
+  margin-top: 4vh;
+}
+.content.result-mode h1 {
+  font-size: 1.1rem;
+}
+.content.result-mode .subtitle {
+  display: none;
 }
 #birth-form {
   display: flex;
@@ -117,6 +131,21 @@ body {
   font-size: 0.95rem;
   color: rgba(245, 245, 245, 0.85);
   margin: 0;
+}
+.reset-button {
+  margin-top: 1.25rem;
+  padding: 0.5rem 1.4rem;
+  background: transparent;
+  color: #d8d8ff;
+  border: 1px solid rgba(216, 216, 255, 0.5);
+  border-radius: 6px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.reset-button:hover {
+  background: rgba(216, 216, 255, 0.15);
+  border-color: #d8d8ff;
 }
 .error {
   margin-top: 1rem;
