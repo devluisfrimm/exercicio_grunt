@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Idade Lunar</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="solar-system"></canvas>
+
+  <main class="content">
+    <h1>Calculadora de Idade Lunar</h1>
+    <p class="subtitle">Descubra sua idade e como estava a Lua no dia em que voc&ecirc; nasceu.</p>
+
+    <form id="birth-form" autocomplete="off">
+      <label for="birth-date">Data de nascimento (dd/mm/aaaa)</label>
+      <input
+        type="text"
+        id="birth-date"
+        name="birth-date"
+        placeholder="dd/mm/aaaa"
+        inputmode="numeric"
+        maxlength="10"
+        required
+      >
+      <button type="submit">Calcular</button>
+    </form>
+
+    <section id="result" class="result hidden">
+      <div class="age-block">
+        <span id="age-years">0</span> anos,
+        <span id="age-months">0</span> meses e
+        <span id="age-days">0</span> dias
+      </div>
+      <div class="moon-block">
+        <div id="moon-visual" class="moon-visual"></div>
+        <p id="moon-phase-name" class="moon-phase-name"></p>
+      </div>
+    </section>
+
+    <p id="error-message" class="error hidden">Por favor, digite uma data v&aacute;lida no formato dd/mm/aaaa.</p>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/app.min.js"></script>
+</body>
+</html>

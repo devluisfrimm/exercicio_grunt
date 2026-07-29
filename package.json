@@ -1,0 +1,14 @@
+{
+  "name": "calculadora-idade-lunar",
+  "version": "1.0.0",
+  "description": "Calculadora de idade com representacao do posicionamento lunar em um sistema solar 3D",
+  "private": true,
+  "scripts": {
+    "build": "grunt"
+  },
+  "devDependencies": {
+    "grunt": "^1.6.1",
+    "grunt-contrib-less": "^3.0.0",
+    "grunt-contrib-uglify": "^5.2.2"
+  }
+}
